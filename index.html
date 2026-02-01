@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlickZone.id - Fastorium Store PRO</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1e6bff;--dark:#0b1020;--card:#111833;--border:#1e293b;--text:#fff;--muted:#94a3b8}
+*{box-sizing:border-box;font-family:Poppins}
+body{margin:0;background:linear-gradient(180deg,#0b1020,#050816);color:var(--text)}
+header{padding:24px;text-align:center}
+header h1{margin:0;font-size:28px}
+header p{opacity:.8}
+.container{max-width:1200px;margin:auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:.3s;display:flex;flex-direction:column;position:relative}
+.card:hover{transform:translateY(-6px)}
+.badge{background:var(--blue);padding:4px 10px;border-radius:999px;font-size:12px;display:inline-block;margin-bottom:6px;width:max-content;text-align:center;position:absolute;top:12px;right:12px}
+.card h3{margin:8px 0 6px}
+.card p{font-size:13px;opacity:.8}
+button{background:var(--blue);border:none;padding:10px;border-radius:10px;color:#fff;width:100%;cursor:pointer;font-weight:600;transition:.3s}
+button:hover{opacity:.9}
+#cartBtn{position:fixed;bottom:20px;right:20px;background:var(--blue);width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;z-index:9;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+#cart{position:fixed;right:20px;bottom:90px;width:360px;background:var(--dark);border-radius:16px;padding:16px;display:none;flex-direction:column;max-height:70vh;overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#cart h3{margin-top:0;border-bottom:1px solid var(--border);padding-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.cart-item{font-size:13px;margin-bottom:6px;border-bottom:1px solid var(--border);padding:6px 0;display:flex;justify-content:space-between;align-items:center}
+.cart-item button{background:red;padding:2px 6px;border-radius:6px;font-size:12px}
+#cartTotal{font-weight:600;margin-top:10px;font-size:14px;text-align:right}
+#checkout{margin-top:10px}
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:10;animation:fadeIn .3s}
+.modal-content{background:var(--dark);padding:20px;border-radius:16px;width:90%;max-width:480px;animation:slideUp .3s;max-height:80vh;overflow-y:auto}
+.modal-content h3{margin-top:0}
+.option{padding:10px;border:1px solid #2a3a7a;border-radius:10px;margin-bottom:8px;cursor:pointer;transition:.3s}
+.option:hover{background:var(--blue)}
+.option-desc{font-size:12px;color:var(--muted);margin-bottom:6px}
+.close{text-align:right;cursor:pointer;opacity:.7;font-weight:700}
+@keyframes slideUp{from{transform:translateY(50px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+section{margin-top:60px}
+.section-title{text-align:center;margin-bottom:40px}
+.section-title h2{font-size:34px;margin-bottom:10px}
+.section-title p{color:var(--muted)}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-top:40px}
+.info-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;transition:.3s}
+.info-card:hover{transform:translateY(-6px)}
+.info-card h4{margin-top:0}
+.info-card p{color:var(--muted);font-size:14px;line-height:1.6}
+footer{border-top:1px solid var(--border);padding:40px 20px;color:var(--muted);text-align:center;margin-top:60px}
+</style>
+</head>
+<body>
+<header>
+<h1>FlickZone.id</h1>
+<p>“Semua Akun & Aplikasi Digital di Satu Tempat”</p>
+</header>
+<div class="container">
+<section id="produk">
+<div class="section-title"><h2>🔥 Daftar Produk</h2><p>Pilih produk, klik paket, tambahkan ke keranjang lalu checkout ke WhatsApp</p></div>
+<div class="grid" id="productGrid"></div>
+</section>
+
+<div id="cartBtn" onclick="toggleCart()">🛒 <span id="cartCount">0</span></div>
+<div id="cart"><h3>Keranjang <span id="cartCountHeader">0</span> item</h3><div id="cartItems"></div><div id="cartTotal">Total: Rp0</div><button id="checkout" onclick="checkout()">Checkout WhatsApp</button></div>
+
+<div class="modal" id="modal">
+<div class="modal-content">
+<div class="close" onclick="closeModal()">✕</div>
+<h3 id="modalTitle"></h3>
+<div id="modalOptions"></div>
+</div>
+</div>
+
+<section id="info">
+<div class="container">
+<div class="section-title"><h2>Informasi FlickZone</h2><p>Profil, region, review, & kontak</p></div>
+<div class="info">
+<div class="info-card"><h4>🔐 Keamanan Akun</h4><p>Semua akun bersifat private, aman, dan bergaransi sesuai ketentuan.</p></div>
+<div class="info-card"><h4>🌍 Region CapCut Pro</h4><p><strong>Perbedaan Region:</strong><br>🇺🇸 US: Fitur Pro sama, garansi 30 hari, harga lebih murah ±3K, max 2 device, risiko limit login jika sering login/logout.<br>🇮🇩 Indonesia: Garansi 7 hari, stabil, aman dari limit, optimal di iOS, max 5 device, harga ±4K lebih mahal.<br><em>Keduanya aman dengan metode Full Seats, akun private. Stabilitas dan limit login berbeda saja.</em></p></div>
+<div class="info-card"><h4>⭐ Review & Testimoni</h4><p>Ribuan transaksi sukses. Cek Instagram & TikTok kami untuk review.</p></div>
+<div class="info-card"><h4>📱 Kontak</h4><p>IG: @flickzone.id | TikTok: flickzone.id | WhatsApp: 0878-7507-7636</p></div>
+</div>
+</div>
+</section>
+
+<footer>
+<p>© 2026 FlickZone.id - All Rights Reserved</p>
+</footer>
+
+<script>
+let cart=[];
+const products=[
+{name:'CapCut Pro',variations:[
+['7 Hari REG INDO',5000,'Private, Fullgar, Max 5 device, stabil, aman iOS'],
+['35 Hari REG INDO',12000,'Private, Fullgar, Max 5 device, stabil, aman iOS'],
+['28 Hari REG US',10000,'Private, Fullgar, Max 2 device, harga lebih murah, risiko limit login'],
+['35 Hari REG US',11000,'Private, Fullgar, Max 2 device, harga lebih murah, risiko limit login'],
+['6 Bulan REG INDO',50000,'Private, Fullgar, Max 5 device, stabil, aman iOS']
+],badge:true,desc:'CapCut Pro: Aman, stabil, unlock semua fitur premium. Pilih region sesuai kebutuhan.'},
+{name:'ALIGHTMOTION 1 TAHUN',variations:[['1 Tahun',1000,'Private, Garansi 6 bulan']],desc:'Private dan aman'},
+{name:'Canva Edu Lifetime',variations:[['Pro Lifetime',1000,'Join Team Canva Pro'],['Head Edu Lifetime',35000,'Join Team Canva Pro']],desc:'Private dan aman'},
+{name:'Canva Pro Head',variations:[['1 Bulan',5000,'Private, Bisa invite 100 orang']],desc:'Private dan aman'},
+{name:'ChatGPT Plus',variations:[['Fullgar',20000,'Private, INDPLAN']],desc:'Private dan aman'},
+{name:'MEITU VIP',variations:[['7 Hari',4000,'Private, Max 3 device']],desc:'Private dan aman'},
+{name:'MVIP VSPHONE 1 DAY',variations:[['1 Day',15000,'Kode aktivasi cloud vsphone']],desc:'Private dan aman'},
+{name:'SCRIBD PREMIUM',variations:[['1 Bulan',12000,'Private, Garansi full']],desc:'Private dan aman'},
+{name:'Spotify Premium',variations:[['1 Bulan',12000,'Private, Max 1 device'],['3 Bulan',8000,'Private, Max 1 device']],desc:'Private dan aman'},
+{name:'Trading View',variations:[['1 Bulan',20000,'Private, Max 1 device']],desc:'Private dan aman'},
+{name:'Vidio Platinum 1 Bulan',variations:[['1 Bulan',25000,'Private, Max 2 device']],desc:'Private dan aman'},
+{name:'Vidio Platinum 1 Tahun TV',variations:[['1 PCS 1 Tahun',20000,'Private 1 Tahun, Khusus TV'],['5 PCS 1 Tahun',15000,'Private 1 Tahun, Khusus TV'],['10 PCS 1 Tahun',25000,'Private 1 Tahun, Khusus TV']],desc:'Private dan aman'},
+{name:'VIU PREMIUM',variations:[['Lifetime',15000,'Private, Max 3 device'],['1 Tahun',500,'Private, Max 3 device']],desc:'Private dan aman'},
+{name:'WETV PRIVATE',variations:[['Private',30000,'Private, Max 6 user']],desc:'Private dan aman'},
+{name:'Youtube Premium',variations:[['Head',15000,'Garansi sesuai durasi'],['2 Bulan Mix',10000,'Garansi sesuai durasi']],desc:'Private dan aman'},
+{name:'Zoom Pro',variations:[['14 Hari',10000,'Private, Max 1 device'],['30 Hari',5000,'Private, Max 1 device']],desc:'Private dan aman'}
+];
+
+function renderProducts(){
+const grid=document.getElementById('productGrid');
+products.forEach(p=>{
+let badge=p.badge?'<span class="badge">Best Seller</span>':'';
+let html=`<div class="card">${badge}<h3>${p.name}</h3><p>${p.desc}</p><button onclick='openModal("${p.name}", ${JSON.stringify(p.variations)})'>Pilih Paket</button></div>`;
+grid.innerHTML+=html;
+});
+}
+
+function openModal(name,options){
+document.getElementById('modal').style.display='flex';
+document.getElementById('modalTitle').innerText=name;
+let opt='';
+options.forEach(o=>{
+let price = typeof o[1]==='string'?parseInt(o[1]):o[1];
+opt+=`<div class="option" onclick='addCart("${name}","${o[0]}",${price})'>${o[0]} — Rp${price.toLocaleString()}<div class='option-desc'>${o[2]}</div></div>`;
+});
+document.getElementById('modalOptions').innerHTML=opt;
+}
+
+function closeModal(){document.getElementById('modal').style.display='none';}
+
+function addCart(p,v,h){
+cart.push({p,v,h});
+renderCart();
+closeModal();
+}
+
+function removeCart(index){
+cart.splice(index,1);
+renderCart();
+}
+
+function renderCart(){
+let c='';
+let total=0;
+cart.forEach((i,index)=>{
+c+=`<div class="cart-item">${i.p} (${i.v}) - Rp${i.h.toLocaleString()} <button onclick='removeCart(${index})'>Hapus</button></div>`;
+total+=i.h;
+});
+document.getElementById('cartItems').innerHTML=c;
+document.getElementById('cartTotal').innerText='Total: Rp'+total.toLocaleString();
+document.getElementById('cartCount').innerText=cart.length;
+document.getElementById('cartCountHeader').innerText=cart.length;
+}
+
+function toggleCart(){
+let c=document.getElementById('cart');
+c.style.display=c.style.display=='flex'?'none':'flex';
+}
+
+function checkout(){
+if(cart.length==0){alert('Keranjang kosong!');return;}
+let t='Halo admin FlickZone, saya mau order:%0A';
+let total=0;
+cart.forEach(i=>{t+=`- ${i.p} (${i.v}) Rp${i.h.toLocaleString()}%0A`;total+=i.h});
+t+=`Total: Rp${total.toLocaleString()}`;
+window.open(`https://wa.me/6287875077636?text=${t}`,'_blank');
+}
+
+renderProducts();
+</script>
+</body>
+</html>
